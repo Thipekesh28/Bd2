@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A birthday surprise</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at top,#503848,#201520 70%);color:#fff2dc;font:17px/1.5 system-ui;padding:24px}main{width:min(100%,700px);text-align:center;border:1px solid #b99a70;padding:clamp(24px,6vw,64px);background:#281e28;box-shadow:0 20px 60px #10091066}h1,h2{font:normal clamp(35px,7vw,64px)/1.05 Georgia;margin:18px 0;color:#ffe0a6}small{letter-spacing:.15em}form{max-width:340px;margin:28px auto 0;text-align:left}label,input{display:block;width:100%}input,button{font:inherit;border-radius:5px;padding:12px}input{margin:5px 0 17px;background:#fff9ed;border:1px solid #baab9c;color:#231620}button{cursor:pointer;background:#f2d098;color:#281d28;border:0;font-weight:650}form button{width:100%}img{display:block;max-width:100%;margin:20px auto}#gift img{width:min(100%,360px)}[hidden]{display:none}
+
+main{border-radius:22px;background:linear-gradient(145deg,#392636,#231921)}
+body{background:radial-gradient(ellipse at 20% 10%,#63394c,transparent 55%),#201520}
+#cake{display:block;margin:20px auto 14px;background:none;color:#ffe0a6}
+#cake span{display:block;font-size:96px;line-height:1.15;filter:drop-shadow(0 8px 12px #110912)}
+#music{margin:14px auto 0;background:transparent;color:#ffe0a6;border:1px solid #977c62}
+.piece{position:fixed;pointer-events:none;z-index:5}
+</style><main>
+<section id="entry"><small>29 NOVEMBER 2026</small><h1>A birthday surprise</h1><p>Enter your name and date of birth to open your card.</p><form id="unlock"><label>Your first name<input name="recipient" autocomplete="given-name" required></label><label>Date of birth<input name="birth" type="date" autocomplete="bday" required></label><button>Open my card</button><p id="message" role="status"></p></form></section>
+<section hidden id="wish"><small>29 NOVEMBER 2026</small><h2 tabindex="-1">Happy 38th birthday, Hamsaniya!</h2><p>Congratulations on turning 38! May this year bring you more of the people, places and little moments that make you smile.</p><button id="cake"><span aria-hidden="true">🎂</span><b>Tap to smash the cake</b></button><button id="reveal">Open my gift ✦</button></section>
+<section hidden id="gift"><h2 tabindex="-1">A little something for you</h2><img src="card.png" alt="Hamsaniya’s black and gold 38th birthday card"><p>Your Armani Exchange gift has been ordered and should be with you soon. Happy birthday, Hamsaniya!</p><details><summary>See your gift confirmation</summary><img src="gift.jpg" alt="Armani Exchange order confirmation addressed to Hamsaniya"></details></section>
+<button hidden id="music">Play birthday song ♪</button></main><script>
+const entry=document.querySelector('#entry'),wish=document.querySelector('#wish'),gift=document.querySelector('#gift');
+document.querySelector('#unlock').addEventListener('submit',event=>{
+ event.preventDefault();
+ const data=new FormData(event.currentTarget);
+ if(data.get('recipient').trim().toLowerCase()!=='hamsaniya'||data.get('birth')!=='1988-11-29'){
+ document.querySelector('#message').textContent='Please check your first name and date of birth and try again.';return;
+ }
+ entry.hidden=true;wish.hidden=false;wish.querySelector('h2').focus(); celebrate(); music.hidden=false; playSong();
+});
+document.querySelector('#reveal').onclick=()=>{wish.hidden=true;gift.hidden=false;gift.querySelector('h2').focus()};
+
+const music=document.querySelector('#music');
+let context, track, endTimer;
+function stopSong(){
+ clearTimeout(endTimer);
+ if(track){track.disconnect();track=null}
+ music.textContent='Play birthday song ♪';
+}
+async function playSong(){
+ stopSong();
+ try{
+  context ||= new (window.AudioContext || window.webkitAudioContext)();
+  await context.resume();
+  track=context.createGain();
+  track.gain.value=0.11;
+  track.connect(context.destination);
+  const melody=[[67,.75],[67,.25],[69,1],[67,1],[72,1],[71,2],[67,.75],[67,.25],[69,1],[67,1],[74,1],[72,2],[67,.75],[67,.25],[79,1],[76,1],[72,1],[71,1],[69,2],[77,.75],[77,.25],[76,1],[72,1],[74,1],[72,3]];
+  let t=context.currentTime+.04;
+  for(const [pitch,beats] of melody){
+   const note=context.createOscillator(),volume=context.createGain(),duration=beats*.44;
+   note.type='triangle';note.frequency.value=440*2**((pitch-69)/12);
+   volume.gain.setValueAtTime(.001,t);
+   volume.gain.exponentialRampToValueAtTime(1,t+.015);
+   volume.gain.exponentialRampToValueAtTime(.001,t+duration);
+   note.connect(volume);volume.connect(track);note.start(t);note.stop(t+duration);
+   t+=duration;
+  }
+  music.textContent='Stop music ♫';endTimer=setTimeout(stopSong,1000*(t-context.currentTime));
+ }catch{stopSong()}
+}
+music.onclick=()=>track?stopSong():playSong();
+function burst(x,y,angle,crumbs=false){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const colors=crumbs?['#ffabbf','#fff1d9','#995d43']:['#ff8fac','#f5ca75','#a6dfd7','#b7a8ff'];
+ for(let i=0;i<38;i++){
+  const p=document.createElement('i'),a=angle+(Math.random()-.5)*1.7,r=80+Math.random()*Math.min(innerWidth*.55,340);
+  p.className='piece';p.style.cssText='left:'+x+'px;top:'+y+'px;width:8px;height:13px;background:'+colors[i%colors.length]+';border-radius:'+(crumbs?'50%':'2px');
+  document.body.append(p);
+  const dx=Math.cos(a)*r,dy=Math.sin(a)*r;
+  const animation=p.animate([{transform:'translate(0,0)'},{transform:'translate('+dx+'px,'+dy+'px) rotate(160deg)',offset:.45},{transform:'translate('+dx*1.4+'px,'+(dy+230)+'px) rotate(420deg)',opacity:0}],{duration:950+Math.random()*550,easing:'ease-out'});
+  animation.onfinish=()=>p.remove();
+ }
+}
+function celebrate(){burst(0,innerHeight*.7,-.85);burst(innerWidth,innerHeight*.7,-2.29)}
+const cake=document.querySelector('#cake');
+cake.onclick=()=>{
+ const box=cake.getBoundingClientRect();burst(box.x+box.width/2,box.y+55,-Math.PI/2,true);
+ cake.querySelector('span').textContent='🍰';cake.querySelector('b').textContent='Make a wish, Hamsaniya!';cake.disabled=true;celebrate();
+};
+</script></html>
